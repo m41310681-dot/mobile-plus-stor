@@ -1,7 +1,12 @@
 import {isAdmin,json} from "./_lib/auth.js";
-export async function onRequestGet({env}) {
+export async function onRequestGet({request,env}) {
   if (!env.DB) return json({error:"پایگاه داده هنوز متصل نشده است."},503);
-  const {results=[]}=await env.DB.prepare("SELECT id,name,category,price,description,image,stock,active FROM products WHERE active=1 ORDER BY created_at DESC").all();
+  const admin = new URL(request.url).searchParams.get("admin")==="1";
+  if (admin && !await isAdmin(request,env)) return json({error:"ابتدا وارد پنل مدیریت شوید."},401);
+  const query = admin
+    ? "SELECT id,name,category,price,description,image,stock,active FROM products ORDER BY created_at DESC"
+    : "SELECT id,name,category,price,description,image,stock,active FROM products WHERE active=1 ORDER BY created_at DESC";
+  const {results=[]}=await env.DB.prepare(query).all();
   return json({products:results});
 }
 export async function onRequestPost({request,env}) {
