@@ -25,7 +25,7 @@
 <div class="overlay" id="adminModal"><div class="modal"><h3>ورود مدیریت</h3><p>این بخش برای مدیر فروشگاه است. ورود امن پس از راه‌اندازی API و تنظیم رمز در متغیرهای محرمانه Cloudflare فعال می‌شود.</p><input id="adminPass" type="password" placeholder="رمز عبور مدیر" autocomplete="current-password"><div class="modalActions"><button class="primary" id="adminLogin">ورود</button><button class="ghost" data-close="adminModal">بستن</button></div><div class="notice" id="adminMsg">برای امنیت، هیچ رمز پیش‌فرضی در فایل‌های عمومی سایت قرار داده نشده است.</div></div></div>
 <div class="toast" id="toast"></div>
 <script>
-const products=[
+let products=[
 {id:1,name:"هدفون بی‌سیم",cat:"هدفون",price:1250000,icon:"🎧",tag:"پرفروش",desc:"صدای شفاف، طراحی سبک"},
 {id:2,name:"شارژر سریع",cat:"شارژر",price:890000,icon:"🔌",tag:"کاربردی",desc:"شارژ سریع و ایمن"},
 {id:3,name:"قاب محافظ",cat:"قاب",price:320000,icon:"📱",tag:"محبوب",desc:"محافظت با طراحی مینیمال"},
@@ -33,7 +33,7 @@ const products=[
 ];
 let active="همه",cart={};
 const money=n=>new Intl.NumberFormat("fa-IR").format(n)+" تومان";
-function render(){const q=document.getElementById("search").value.trim().toLowerCase();const list=products.filter(p=>(active==="همه"||p.cat===active)&&(!q||(p.name+" "+p.cat+" "+p.desc).toLowerCase().includes(q)));document.getElementById("resultCount").textContent=new Intl.NumberFormat("fa-IR").format(list.length)+" محصول";document.getElementById("productsGrid").innerHTML=list.length?list.map(p=>'<article class="product"><div class="productArt"><span class="tag">'+p.tag+'</span>'+p.icon+'</div><div class="productInfo"><h3>'+p.name+'</h3><div class="muted">'+p.desc+'</div><div class="priceRow"><span class="price">'+money(p.price)+'</span><button class="add" onclick="add('+p.id+')">افزودن +</button></div></div></article>').join(""):'<div class="empty">محصولی با این مشخصات پیدا نشد.</div>';}
+function render(){const q=document.getElementById("search").value.trim().toLowerCase();const list=products.filter(p=>(active==="همه"||p.cat===active)&&(!q||(p.name+" "+p.cat+" "+p.desc).toLowerCase().includes(q)));document.getElementById("resultCount").textContent=new Intl.NumberFormat("fa-IR").format(list.length)+" محصول";document.getElementById("productsGrid").innerHTML=list.length?list.map(p=>'<article class="product"><div class="productArt">'+(p.image?'<img src="'+p.image+'" alt="'+p.name+'" style="width:100%;height:100%;object-fit:contain;padding:18px">':(p.icon||'📦'))+'<span class="tag">'+(p.tag||'موجود')+'</span></div><div class="productInfo"><h3>'+p.name+'</h3><div class="muted">'+p.desc+'</div><div class="priceRow"><span class="price">'+money(p.price)+'</span><button class="add" onclick="add('+p.id+')">افزودن +</button></div></div></article>').join(""):'<div class="empty">محصولی با این مشخصات پیدا نشد.</div>';}
 function add(id){cart[id]=(cart[id]||0)+1;updateCart();toast("به سبد خرید اضافه شد");}
 function updateCart(){let n=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("cartCount").textContent=new Intl.NumberFormat("fa-IR").format(n);}
 function toast(s){const t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1900)}
@@ -45,5 +45,6 @@ document.getElementById("checkout").onclick=()=>toast("اتصال درگاه پ�
 document.getElementById("adminLogin").onclick=async()=>{const msg=document.getElementById("adminMsg");msg.textContent="سرویس ورود مدیریت هنوز روی سرور راه‌اندازی نشده است؛ رمز عبور ارسال نشد.";};
 document.addEventListener("keydown",e=>{if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==="m"){e.preventDefault();document.getElementById("adminModal").classList.add("show")}});
 render();
+fetch("/api/products").then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(Array.isArray(d.products)){products=d.products.map(p=>({...p,icon:({هدفون:"🎧",شارژر:"🔌",قاب:"📱",کابل:"🔗"}[p.category]||"📦"),tag:Number(p.stock)>0?"موجود":"ناموجود"})).filter(p=>Number(p.stock)>0);render()}}).catch(()=>{});
 if(new URLSearchParams(location.search).get("admin")==="1")document.getElementById("adminModal").classList.add("show");
 </script></body></html>
