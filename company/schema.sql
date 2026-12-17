@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS company_content (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT NOT NULL DEFAULT 'آوان', headline TEXT NOT NULL DEFAULT 'کسب‌وکار شما، یک قدم جلوتر.', intro TEXT NOT NULL DEFAULT 'با برنامه‌ریزی دقیق، طراحی خلاقانه و اجرای حرفه‌ای، مسیر رشد کسب‌وکار خود را هموار کنید.', updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
+INSERT OR IGNORE INTO company_content (id) VALUES (1);
